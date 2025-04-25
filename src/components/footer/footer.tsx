@@ -34,13 +34,7 @@ export const Footer = () => {
         </div>
 
         <div className="hidden lg:flex items-center justify-center lg:mt-0 mt-4 wd-82">
-          <Link
-            href="https://x.com/search?q=IStandWithPalastine&f=live"
-            target="_blank"
-            className="flex h-7 w-40 flex-row items-center space-x-1.5 rounded-sm bg-gray-600 bg-[url(/palestine.svg)] bg-contain bg-right bg-no-repeat px-2 py-1 pr-9 text-white shadow-sm transition duration-200 ease-in-out hover:opacity-90"
-          >
-            <span className="text-shadow text-xs">#IStandWithPalestine</span>
-          </Link>
+         
           <Link
             href="https://buymeacoffee.com/mustafagenc"
             target="_blank"
