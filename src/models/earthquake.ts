@@ -1,3 +1,14 @@
+// models/earthquake.ts
+interface EarthquakeData {
+  date: Date | string;
+  latitude: number;
+  longitude: number;
+  depth: number;
+  magnitude: number;
+  location: string;
+  city: string;
+}
+
 export default class TEarthquake {
   id: string = crypto.randomUUID();
   date: Date;
@@ -12,25 +23,17 @@ export default class TEarthquake {
   priority: "low" | "normal" | "high" | "critical" = "low";
   zIndexOffset: 1 | 10 | 100 | 1000 = 1;
 
-  constructor(
-    date: Date | string,
-    latitude: number,
-    longitude: number,
-    depth: number,
-    magnitude: number,
-    location: string,
-    city: string,
-  ) {
-    const parsedDate = typeof date === 'string' ? new Date(date) : date;
+  constructor(data: EarthquakeData) {
+    const parsedDate = typeof data.date === 'string' ? new Date(data.date) : data.date;
     this.date = parsedDate;
     this.localTime = this.formatToLocalTime(parsedDate);
     
-    this.latitude = latitude;
-    this.longitude = longitude;
-    this.depth = depth;
-    this.magnitude = magnitude;
-    this.location = location;
-    this.city = city;
+    this.latitude = data.latitude;
+    this.longitude = data.longitude;
+    this.depth = data.depth;
+    this.magnitude = data.magnitude;
+    this.location = data.location;
+    this.city = data.city;
 
     this.calculatePriority();
   }
@@ -39,8 +42,7 @@ export default class TEarthquake {
     return date.toLocaleTimeString('tr-TR', {
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: 'Europe/Istanbul',
-      hour12: false
+      timeZone: 'Europe/Istanbul'
     });
   }
 
@@ -57,40 +59,11 @@ export default class TEarthquake {
     }
   }
 
-  // DÜZELTİLMİŞ KISIM (any yerine interface)
-  static fromJSON(json: {
-    date: Date | string;
-    latitude: number;
-    longitude: number;
-    depth: number;
-    magnitude: number;
-    location: string;
-    city: string;
-  }): TEarthquake {
-    return new TEarthquake(
-      json.date,
-      json.latitude,
-      json.longitude,
-      json.depth,
-      json.magnitude,
-      json.location,
-      json.city
-    );
+  static fromJSON(json: EarthquakeData): TEarthquake {
+    return new TEarthquake(json);
   }
 
-  toJSON(): {
-    id: string;
-    date: string;
-    localTime: string;
-    latitude: number;
-    longitude: number;
-    depth: number;
-    magnitude: number;
-    location: string;
-    city: string;
-    priority: "low" | "normal" | "high" | "critical";
-    zIndexOffset: 1 | 10 | 100 | 1000;
-  } {
+  toJSON() {
     return {
       id: this.id,
       date: this.date.toISOString(),
