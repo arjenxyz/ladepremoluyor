@@ -1,5 +1,4 @@
-// models/earthquake.ts
-interface EarthquakeData {
+export interface IEarthquakeData {
   date: Date | string;
   latitude: number;
   longitude: number;
@@ -23,18 +22,15 @@ export default class TEarthquake {
   priority: "low" | "normal" | "high" | "critical" = "low";
   zIndexOffset: 1 | 10 | 100 | 1000 = 1;
 
-  constructor(data: EarthquakeData) {
-    const parsedDate = typeof data.date === 'string' ? new Date(data.date) : data.date;
-    this.date = parsedDate;
-    this.localTime = this.formatToLocalTime(parsedDate);
-    
+  constructor(data: IEarthquakeData) {
+    this.date = typeof data.date === 'string' ? new Date(data.date) : data.date;
+    this.localTime = this.formatToLocalTime(this.date);
     this.latitude = data.latitude;
     this.longitude = data.longitude;
     this.depth = data.depth;
     this.magnitude = data.magnitude;
     this.location = data.location;
     this.city = data.city;
-
     this.calculatePriority();
   }
 
@@ -59,23 +55,7 @@ export default class TEarthquake {
     }
   }
 
-  static fromJSON(json: EarthquakeData): TEarthquake {
+  static fromJSON(json: IEarthquakeData): TEarthquake {
     return new TEarthquake(json);
-  }
-
-  toJSON() {
-    return {
-      id: this.id,
-      date: this.date.toISOString(),
-      localTime: this.localTime,
-      latitude: this.latitude,
-      longitude: this.longitude,
-      depth: this.depth,
-      magnitude: this.magnitude,
-      location: this.location,
-      city: this.city,
-      priority: this.priority,
-      zIndexOffset: this.zIndexOffset
-    };
   }
 }
