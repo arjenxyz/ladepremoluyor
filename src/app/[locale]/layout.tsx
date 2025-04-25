@@ -26,7 +26,7 @@ const poppins = Poppins({
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
-  const baseUrl = "https://zelzeleharitasi.vercel.app/";
+  const baseUrl = "https://ladepremoluyor.vercel.app/";
   const imageData = {
     images: [
       {
@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      creator: "@mustafagenc",
+      creator: "@arjendev",
       ...imageData,
     },
     robots: {
