@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { GithubButton } from './github-button';
 import { ThemeSwitcher } from './theme-switcher';
 import { LocaleSwitcher } from './locale-switcher';
 
@@ -45,7 +44,6 @@ export const Navbar = () => {
                 </div>
                 <div className='flex items-center space-x-4'>
                     <div className='no-scrollbar hidden items-center gap-x-4 sm:flex md:max-w-72 lg:max-w-96'></div>
-                    <GithubButton />
                     <LocaleSwitcher />
                     <ThemeSwitcher />
                 </div>
