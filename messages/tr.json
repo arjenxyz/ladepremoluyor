@@ -1,5 +1,5 @@
 {
-    "AppName": "Zelzele Haritası",
+    "AppName": "Deprem Haritası",
     "Metadata": {
         "Title": "Türkiye'deki En Son Depremler",
         "Description": "Türkiye'deki son 500 depremi gösteren harita uygulaması"
@@ -14,7 +14,7 @@
         "Terms": "Bu uygulama <a>Boğaziçi Üniversitesi Kandilli Rasathanesi ve Deprem Araştırma Enstitüsü</a> (KRDAE) tarafından sağlanan verileri kullanmaktadır. Tüm deprem verilerinin telif hakları Boğaziçi Üniversitesi Rektörlüğü'ne aittir.<br></br>Bu veri bilimsel ve bilgilendirme amaçlı kullanılabilir ancak ticari amaçla kullanılamaz.",
         "ShortTerms": "Boğaziçi Üniversitesi Kandilli Rasathanesi ve Deprem Araştırma Enstitüsü",
         "LastUpdated": "Son Güncelleme: {lastUpdated, date, ::dd.MM.yyyy kk:mmss}",
-        "BuyMeATea": "Bana bir çay ısmarla"
+        "BuyMeATea": "ArjenDev"
     },
     "Map": {
         "Magnitude": "Büyüklük: {magnitude}",
