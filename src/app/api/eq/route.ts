@@ -49,15 +49,15 @@ export async function GET() {
             const city = parts[9] || "";
 
             const earthquake = new TEarthquake(
-              trtDate,
-              latitude,
-              longitude,
-              depth,
-              magnitude,
-              location,
-              city
+            utcDate,
+            latitude,
+            longitude,
+            depth,
+            magnitude,
+            location,
+            city
             );
-
+            
             // Öncelik ve z-index belirle
             if (magnitude >= 6) {
               earthquake.priority = "critical";
