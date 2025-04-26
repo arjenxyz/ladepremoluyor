@@ -1,4 +1,3 @@
-// src/models/earthquake.ts
 export default class TEarthquake {
   id: string = crypto.randomUUID();
   date: Date;
@@ -21,6 +20,7 @@ export default class TEarthquake {
    * @param {number} magnitude - The magnitude of the earthquake.
    * @param {string} location - The location of the earthquake.
    * @param {string} city - The city affected by the earthquake.
+   * @returns {TEarthquake} An instance of TEarthquake.
    */
   constructor(
     date: Date,
@@ -29,14 +29,14 @@ export default class TEarthquake {
     depth: number,
     magnitude: number,
     location: string,
-    city: string
+    city: string,
   ) {
-    this.date      = date;
-    this.latitude  = latitude;
+    this.date = date;
+    this.latitude = latitude;
     this.longitude = longitude;
-    this.depth     = depth;
+    this.depth = depth;
     this.magnitude = magnitude;
-    this.location  = location;
-    this.city      = city;
+    this.location = location;
+    this.city = city;
   }
 }
