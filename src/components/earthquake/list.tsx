@@ -2,7 +2,7 @@ import { useFormatter } from 'next-intl';
 import { FC } from 'react';
 import TEarthquake from '@/models/earthquake';
 import L from 'leaflet';
-import { utcToZonedTime } from 'date-fns-tz'; // Yeni eklenen kütüphane
+import { toZonedTime } from 'date-fns-tz';
 
 interface ListProps {
   map: L.Map | null;
@@ -17,15 +17,14 @@ export const List: FC<ListProps> = ({ map, data, onItemClick }) => {
   const TIMEZONE = 'Europe/Istanbul';
   
   // 2. Anlık zamanı UTC+3'e çevir
-  const now = utcToZonedTime(new Date(), TIMEZONE);
-
+  const now = toZonedTime(new Date(), TIMEZONE);
   if (!map) return null;
 
   return (
     <div className='w-full'>
       {data.map((eq, index) => {
         // 3. Veritabanındaki tarihi UTC+3'e göre parse et
-        const eventDate = utcToZonedTime(new Date(eq.date), TIMEZONE);
+       const eventDate = toZonedTime(new Date(eq.date), TIMEZONE);
 
         return (
           <div
