@@ -7,48 +7,42 @@ export async function GET() {
   const earthquakes: TEarthquake[] = [];
 
   await new Promise<void>((resolve, reject) => {
-    request("http://www.koeri.boun.edu.tr/scripts/lst0.asp", (error, response, html) => {
-      if (error) {
-        return reject(error);
-      }
-      if (response.statusCode !== 200) {
-        return reject(new Error(`Status code: ${response.statusCode}`));
-      }
+    request("http://www.koeri.boun.edu.tr/scripts/lst0.asp", (err, res, html) => {
+      if (err) return reject(err);
+      if (res.statusCode !== 200) return reject(new Error(`Status: ${res.statusCode}`));
 
       const $ = load(html);
       const text = $("pre").text();
       const lines = text.split("\n").slice(6);
 
-      lines.forEach((line) => {
-        const parts = line.trim().split(/\s+/);
-        if (parts.length < 9) return;
+      for (const line of lines) {
+        const cols = line.trim().split(/\s+/);
+        if (cols.length < 9) continue;
 
-        // Tarih ve saat parçaları
-        const [year, month, day] = parts[0].split("/").map(Number);
-        const [hour, minute, second] = parts[1].split(":").map(Number);
+        // 1) Tarih formatı: YYYY/MM/DD
+        const dateStr = cols[0];               // örn: "2025/04/26"
+        const [year, month, day] = dateStr.split("/").map((s) => parseInt(s, 10));
 
-        // UTC olarak oluştur, sonra +3 saat ekle
-        const dtUtc = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
-        dtUtc.setHours(dtUtc.getHours() + 3);
+        // 2) Saat formatı: HH:MM:SS
+        const timeStr = cols[1];               // örn: "13:45:12"
+        const [hour, minute, second] = timeStr.split(":").map((s) => parseInt(s, 10));
 
-        const latitude  = parseFloat(parts[2]);
-        const longitude = parseFloat(parts[3]);
-        const depth     = parseFloat(parts[4]);
-        const magnitude = parseFloat(parts[6]);
-        const location  = parts[8];
-        const city      = parts[9] || "";
+        // 3) UTC olarak oluştur, sonra +3 saat (Türkiye)
+        const dt = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+        dt.setHours(dt.getHours() + 3);
 
-        const eq = new TEarthquake(
-          dtUtc,
-          latitude,
-          longitude,
-          depth,
-          magnitude,
-          location,
-          city
-        );
+        // Diğer alanlar
+        const latitude  = parseFloat(cols[2]);
+        const longitude = parseFloat(cols[3]);
+        const depth     = parseFloat(cols[4]);
+        const magnitude = parseFloat(cols[6]);
+        const location  = cols[8];
+        const city      = cols[9] || "";
 
-        // Öncelik ve zIndex ayarı
+        // Deprem nesnesi
+        const eq = new TEarthquake(dt, latitude, longitude, depth, magnitude, location, city);
+
+        // Öncelik
         if (magnitude >= 6) {
           eq.priority = "critical"; eq.zIndexOffset = 1000;
         } else if (magnitude >= 4) {
@@ -58,7 +52,7 @@ export async function GET() {
         }
 
         earthquakes.push(eq);
-      });
+      }
 
       resolve();
     });
