@@ -37,10 +37,10 @@ export async function GET() {
               timeRaw = `${timeRaw}:00`;
             }
             const [Y, M, D] = dateRaw.split("-").map(Number);
-            const [h, m, s]  = timeRaw.split(":").map(Number);
+const [h, m, s]  = timeRaw.split(":").map(Number);
 
-            // 1) UTC timestamp
-            const utcTs = Date.UTC(Y, M - 1, D, h, m, s);
+// Tek satır: UTC olarak Date oluştur
+const completeDate = new Date(Date.UTC(Y, M - 1, D, h, m, s));
             // 2) TRT için +3 saat
             const completeDate = new Date(utcTs + 3 * 60 * 60 * 1000);
 
