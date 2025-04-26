@@ -18,16 +18,13 @@ export async function GET() {
           const responseText = loadedHtml("pre").text();
 
           // Başlık satırlarını at ve veri satırlarını al
-           const lines = responseText.split("\n").slice(6);
-
+          const lines = responseText.split("\n").slice(6);
 
           lines.forEach((line) => {
-            // Boşluklardan kurtulup array'e çevir
             const parts = line
               .split(" ")
               .filter((s) => s.length > 0);
 
-            // En az tarih ve saat olmalı
             if (parts.length < 2) return;
 
             // Tarih ve saat
@@ -36,24 +33,25 @@ export async function GET() {
             if (!timeRaw.includes(":")) {
               timeRaw = `${timeRaw}:00`;
             }
-            const [Y, M, D] = dateRaw.split("-").map(Number);
-const [h, m, s]  = timeRaw.split(":").map(Number);
 
-// Tek satır: UTC olarak Date oluştur
-const completeDate = new Date(Date.UTC(Y, M - 1, D, h, m, s));
-            // 2) TRT için +3 saat
-            const completeDate = new Date(utcTs + 3 * 60 * 60 * 1000);
+            const [Y, M, D] = dateRaw.split("-").map(Number);
+            const [h, m, s] = timeRaw.split(":").map(Number);
+
+            // UTC zamanı oluştur
+            const utcDate = new Date(Date.UTC(Y, M - 1, D, h, m, s));
+            // Türkiye saati için +3 saat ekle
+            const trtDate = new Date(utcDate.getTime() + 3 * 60 * 60 * 1000);
 
             // Diğer veriler
-            const latitude  = parseFloat(parts[2]);
+            const latitude = parseFloat(parts[2]);
             const longitude = parseFloat(parts[3]);
-            const depth     = parseFloat(parts[4]);
+            const depth = parseFloat(parts[4]);
             const magnitude = parseFloat(parts[6]);
-            const location  = parts[8] || "";
-            const city      = parts[9] || "";
+            const location = parts[8] || "";
+            const city = parts[9] || "";
 
             const earthquake = new TEarthquake(
-              completeDate,
+              trtDate,
               latitude,
               longitude,
               depth,
@@ -62,7 +60,7 @@ const completeDate = new Date(Date.UTC(Y, M - 1, D, h, m, s));
               city
             );
 
-            // Öncelik ve z-index
+            // Öncelik ve z-index belirle
             if (magnitude >= 6) {
               earthquake.priority = "critical";
               earthquake.zIndexOffset = 1000;
