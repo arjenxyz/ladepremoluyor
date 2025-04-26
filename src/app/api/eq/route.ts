@@ -1,6 +1,5 @@
 import { load } from "cheerio";
 import request from "request";
-
 import TEarthquake from "@/models/earthquake";
 
 export async function GET() {
@@ -14,11 +13,11 @@ export async function GET() {
           reject(error);
           return;
         }
-        if (response.statusCode == 200) {
+        if (response.statusCode === 200) {
           const loadedHtml = load(html);
-          const response = loadedHtml("pre").text();
+          const responseText = loadedHtml("pre").text();
 
-          let result = response.split("\n");
+          let result = responseText.split("\n");
           result = result.splice(6, result.length + 1);
 
           result.forEach((element) => {
@@ -30,22 +29,14 @@ export async function GET() {
               }
             }
 
-            const date = new Date(eqInfo[0]);
-            const yy = date.getFullYear();
-            const mm = date.getMonth();
-            const dd = date.getDate();
-
             if (eqInfo[1]) {
-              const [hours, minutes, seconds] = eqInfo[1].split(":");
-              const completeDate = new Date(
-                yy,
-                mm,
-                dd,
-                Number(hours),
-                Number(minutes),
-                Number(seconds),
-              );
+              // Tarih ve saat düzenlemesi (UTC+3 için)
+              const datePart = eqInfo[0].replace(/\./g, '-'); // 2023.12.31 → 2023-12-31
+              const timePart = eqInfo[1];
+              const dateTimeString = `${datePart}T${timePart}+03:00`; // UTC+3 olarak işaretle
+              const completeDate = new Date(dateTimeString);
 
+              // Koordinat ve diğer veriler
               const latitude = parseFloat(eqInfo[2]);
               const longitude = parseFloat(eqInfo[3]);
               const depth = parseFloat(eqInfo[4]);
@@ -53,6 +44,7 @@ export async function GET() {
               const location = eqInfo[8];
               const city = eqInfo[9];
 
+              // Deprem nesnesini oluştur
               const earthquake = new TEarthquake(
                 completeDate,
                 latitude,
@@ -60,9 +52,10 @@ export async function GET() {
                 depth,
                 magnitude,
                 location,
-                city,
+                city
               );
 
+              // Büyüklüğe göre öncelik belirleme
               if (magnitude >= 2 && magnitude < 4) {
                 earthquake.priority = "normal";
                 earthquake.zIndexOffset = 10;
@@ -75,20 +68,21 @@ export async function GET() {
               }
 
               earthquakes.push(earthquake);
-            } else {
-              console.error("");
             }
           });
           resolve(earthquakes);
         } else {
           reject(new Error(`Status code: ${response.statusCode}`));
         }
-      },
+      }
     );
   });
 
   return new Response(JSON.stringify(earthquakes), {
     status: 200,
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/json",
+      "Cache-Control": "s-maxage=300, stale-while-revalidate" // 5 dakika cache
+    },
   });
 }
