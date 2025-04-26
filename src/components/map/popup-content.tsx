@@ -25,7 +25,7 @@ const PopUpContent: FC<PopUpContentProps> = ({ item }) => {
         <li>{t("Date", { date: formattedDate })}</li>
         <li>{t("Coordinates", { latitude: item.latitude, longitude: item.longitude })}</li>
         <li>{t("Location", { location: item.location })}</li>
-        <li>{t("City", { city: item.city })}</li>
+        <li>{t("City", { location: item.location, city: item.city })}</li>
       </ul>
     </Popup>
   );
