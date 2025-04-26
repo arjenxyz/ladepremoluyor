@@ -37,8 +37,8 @@ export async function GET() {
             const [Y, M, D] = dateRaw.split("-").map(Number);
             const [h, m, s] = timeRaw.split(":").map(Number);
 
-            // UTC zamanı oluştur
-            const utcDate = new Date(Date.UTC(Y, M - 1, D, h, m, s));
+           const localDate = new Date(Y, M - 1, D, h, m, s);
+
 
             // Diğer veriler
             const latitude = parseFloat(parts[2]);
@@ -49,7 +49,7 @@ export async function GET() {
             const city = parts[9] || "";
 
             const earthquake = new TEarthquake(
-            utcDate,
+            localDate,
             latitude,
             longitude,
             depth,
