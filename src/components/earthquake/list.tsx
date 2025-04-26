@@ -11,19 +11,17 @@ interface ListProps {
 
 export const List: FC<ListProps> = ({ map, data, onItemClick }) => {
   const format = useFormatter();
-  // 1) Next-Intl’den UTC zamanını al
-  const nowUtc = useNow();
-  // 2) Elle +3 saat ekle, böylece TRT zamanı elde et
-  const nowTr = new Date(nowUtc.getTime() + 3 * 60 * 60 * 1000);
+  // Şu anki zaman: zaten TRT zaman dilimindesin
+  const now = useNow();
 
   if (!map) return null;
 
   return (
     <div className='w-full'>
       {data.map((eq, index) => {
-        // eq.date zaten completeDate olarak TRT zamanındaydı,
-        // ama emin olmak için Date nesnesine dönüştürelim:
+        // eq.date: backend'de tek seferlik UTC→TRT dönüşümü yapılmış
         const eventDate = new Date(eq.date);
+
         return (
           <div
             key={index}
@@ -48,7 +46,7 @@ export const List: FC<ListProps> = ({ map, data, onItemClick }) => {
                   hour: 'numeric',
                   minute: 'numeric',
                 })}{' '}
-                • {format.relativeTime(eventDate, nowTr)}
+                • {format.relativeTime(eventDate, now)}
               </span>
             </div>
           </div>
