@@ -28,7 +28,7 @@ export async function GET() {
         const [hour, minute, second] = timeStr.split(":").map((s) => parseInt(s, 10));
 
         // 3) UTC olarak oluştur, sonra +3 saat (Türkiye)
-        const dt = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+       const dt = new Date(year, month - 1, day, hour, minute, second);
         dt.setHours(dt.getHours() + 3);
 
         // Diğer alanlar
