@@ -1,4 +1,4 @@
-// app/api/eq/route.ts
+// src/app/api/eq/route.ts
 import { load } from "cheerio";
 import request from "request";
 import TEarthquake from "@/models/earthquake";
