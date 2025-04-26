@@ -1,12 +1,12 @@
 {
     "AppName": "Earthquake Map",
     "Metadata": {
-        "Title": "Latest Earthquakes in Turkey",
-        "Description": "Map application showing the latest 500 earthquakes in Turkey"
+        "Title": "Latest Earthquakes in Türkiye",
+        "Description": "Map application showing the latest 500 earthquakes in Türkiye"
     },
     "Header": {
-        "Title": "Latest Earthquakes in Turkey",
-        "Subtitle": "Map application showing the latest 500 earthquakes in Turkey.",
+        "Title": "Latest Earthquakes in Türkiye",
+        "Subtitle": "Map application showing the latest 500 earthquakes in Türkiye.",
         "ShortTitle": "Earthquakes",
         "ShortSubtitle": "Last 500 earthquakes."
     },
