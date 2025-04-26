@@ -1,6 +1,7 @@
+// @/models/earthquake.ts
 export default class TEarthquake {
   id: string = crypto.randomUUID();
-  date: Date;
+  date: string; // Date → string olarak değiştirildi
   latitude: number;
   longitude: number;
   depth: number;
@@ -12,18 +13,11 @@ export default class TEarthquake {
   zIndexOffset: 1 | 10 | 100 | 1000 = 1;
 
   /**
-   * Creates an instance of TEarthquake.
-   * @param {Date} date - The date of the earthquake.
-   * @param {number} latitude - The latitude of the earthquake.
-   * @param {number} longitude - The longitude of the earthquake.
-   * @param {number} depth - The depth of the earthquake.
-   * @param {number} magnitude - The magnitude of the earthquake.
-   * @param {string} location - The location of the earthquake.
-   * @param {string} city - The city affected by the earthquake.
-   * @returns {TEarthquake} An instance of TEarthquake.
+   * Yeni Constructor:
+   * @param {string} date - ISO 8601 formatında UTC+3 zaman string'i ("2024-03-15T10:38:00+03:00")
    */
   constructor(
-    date: Date,
+    date: string, // Artık string kabul ediyor
     latitude: number,
     longitude: number,
     depth: number,
