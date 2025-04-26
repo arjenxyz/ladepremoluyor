@@ -2,4 +2,5 @@
 export const locales = [
     { id: 'en', name: 'English', flag: '/flags/us.svg' },
     { id: 'tr', name: 'Türkçe', flag: '/flags/tr.svg' },
+    { id: 'de', name: 'Deutsch', flag: '/flags/de.svg' },
 ];
