@@ -13,8 +13,7 @@
     "Footer": {
         "Terms": "This application uses data provided by <a>Boğaziçi University Kandilli Observatory and Earthquake Research Institute</a> (KOERI). All earthquake data is copyrighted by the Rectorate of Boğaziçi University.<br></br>This data can be used for scientific and informational purposes but not for commercial purposes.",
         "ShortTerms": "Boğaziçi University Kandilli Observatory and Earthquake Research Institute",
-        "LastUpdated": "Last Updated: {lastUpdated, date, ::dd.MM.yyyy kk:mmss}",
-        "BuyMeATea": "ArjenDev"
+        "LastUpdated": "Last Updated: {lastUpdated, date, ::dd.MM.yyyy kk:mmss}"
     },
     "Map": {
         "Magnitude": "Magnitude: {magnitude}",
