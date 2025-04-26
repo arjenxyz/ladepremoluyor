@@ -1,6 +1,5 @@
 "use client";
 
-import { Coffee } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
@@ -33,17 +32,22 @@ export const Footer = () => {
           </a>
         </div>
 
-        <div className="hidden lg:flex items-center justify-center lg:mt-0 mt-4 wd-82">
-         
-          <Link
-            href="https://buymeacoffee.com/mustafagenc"
-            target="_blank"
-            className="ml-2 flex h-7 w-40 flex-row items-center space-x-1.5 rounded-sm bg-blue-500 px-2 py-1 text-white shadow-sm transition duration-200 ease-in-out hover:opacity-90 dark:bg-blue-600"
-          >
-            <Coffee className="h-5 w-5" />
-            <span className="text-shadow text-xs">{t("BuyMeATea")}</span>
-          </Link>
-        </div>
+        <div className="hidden lg:flex items-center justify-center lg:mt-0 mt-4">
+  <Link
+    href="https://arjenweb.vercel.app/"
+    target="_blank"
+    className="flex h-9 px-3 items-center space-x-2 rounded-md bg-gray-600 text-white shadow-sm transition duration-200 ease-in-out hover:opacity-90"
+  >
+    <img
+      src="https://arjenweb.vercel.app/static/emoji/arjenpiksel7.gif"
+      alt="Arjen GIF"
+      className="h-6 w-6"
+    />
+    <span className="text-shadow text-sm font-medium">ArjenDev</span>
+  </Link>
+</div>
+
+
       </footer>
     </>
   );
