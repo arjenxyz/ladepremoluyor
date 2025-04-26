@@ -46,8 +46,6 @@ export const Footer = () => {
     <span className="text-shadow text-sm font-medium">ArjenDev</span>
   </Link>
 </div>
-
-
       </footer>
     </>
   );
