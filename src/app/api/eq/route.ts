@@ -35,7 +35,7 @@ export async function GET() {
               const timePart = eqInfo[1];
               const dateTimeString = `${datePart}T${timePart}`;
               const completeDate = new Date(dateTimeString);
-              completeDate.setHours(completeDate.getHours() + 3);
+              completeDate.setHours(completeDate.getHours());
               // Koordinat ve diğer veriler
               const latitude = parseFloat(eqInfo[2]);
               const longitude = parseFloat(eqInfo[3]);
