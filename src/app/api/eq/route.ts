@@ -39,8 +39,6 @@ export async function GET() {
 
             // UTC zamanı oluştur
             const utcDate = new Date(Date.UTC(Y, M - 1, D, h, m, s));
-            // Türkiye saati için +3 saat ekle
-            const trtDate = new Date(utcDate.getTime() + 3 * 60 * 60 * 1000);
 
             // Diğer veriler
             const latitude = parseFloat(parts[2]);
