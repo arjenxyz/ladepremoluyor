@@ -1,0 +1,32 @@
+{
+    "AppName": "Erdbebenkarte",
+    "Metadata": {
+        "Title": "Die neuesten Erdbeben in der Türkei",
+        "Description": "Eine Kartenanwendung, die die letzten 500 Erdbeben in der Türkei anzeigt"
+    },
+    "Header": {
+        "Title": "Neueste Erdbeben in der Türkei",
+        "Subtitle": "Eine Kartenanwendung, die die letzten 500 Erdbeben in der Türkei anzeigt.",
+        "ShortTitle": "Erdbeben",
+        "ShortSubtitle": "Aktualisieren Sie die Seite für aktuelle Daten."
+    },
+    "Footer": {
+        "Terms": "Diese Anwendung verwendet Daten, die vom <a>Kandilli-Observatorium und Erdbebenforschungsinstitut der Boğaziçi-Universität</a> (KRDAE) bereitgestellt werden. Alle Urheberrechte an den Erdbebendaten liegen bei der Rektorat der Boğaziçi-Universität.<br></br>Diese Daten dürfen zu wissenschaftlichen und Informationszwecken verwendet werden, jedoch nicht für kommerzielle Zwecke.",
+        "ShortTerms": "Boğaziçi Universität Kandilli Observatorium",
+        "LastUpdated": "Letzte Aktualisierung: {lastUpdated, date, ::dd.MM.yyyy kk:mmss}"
+    },
+    "Map": {
+        "Magnitude": "Stärke: {magnitude}",
+        "Depth": "Tiefe: {depth} km",
+        "Date": "Datum: {date, date, ::dd.MM.yyyy kk:mmss}",
+        "Coordinates": "Koordinaten: {latitude}, {longitude}",
+        "Location": "Ort: {location}",
+        "City": "Stadt: {city}"
+    },
+    "Shared": {
+        "Error": "Ein Fehler ist aufgetreten: {error}",
+        "Loading": "Wird geladen...",
+        "EqLoading": "Erdbebendaten werden geladen...",
+        "NoData": "Keine Erdbebendaten gefunden..."
+    }
+}
