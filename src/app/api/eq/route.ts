@@ -33,9 +33,9 @@ export async function GET() {
               // Tarih ve saat düzenlemesi (UTC+3 için)
               const datePart = eqInfo[0].replace(/\./g, '-'); // 2023.12.31 → 2023-12-31
               const timePart = eqInfo[1];
-              const dateTimeString = `${datePart}T${timePart}+03:00`; // UTC+3 olarak işaretle
+              const dateTimeString = `${datePart}T${timePart}`;
               const completeDate = new Date(dateTimeString);
-
+              completeDate.setHours(completeDate.getHours() + 3);
               // Koordinat ve diğer veriler
               const latitude = parseFloat(eqInfo[2]);
               const longitude = parseFloat(eqInfo[3]);
