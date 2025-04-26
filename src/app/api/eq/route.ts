@@ -31,14 +31,15 @@ export async function GET() {
             const dateRaw = parts[0].replace(/\./g, "-"); // "2023.12.31" → "2023-12-31"
             let timeRaw = parts[1];
             if (!timeRaw.includes(":")) {
-              timeRaw = `${timeRaw}:00`;
+              timeRaw = `${timeRaw}:00`; // Zaman yoksa :00 ekle
             }
 
             const [Y, M, D] = dateRaw.split("-").map(Number);
             const [h, m, s] = timeRaw.split(":").map(Number);
 
-           const localDate = new Date(Y, M - 1, D, h, m, s);
-            localDate.setHours(localDate.getHours() - 3);
+            // Tarih objesini oluştur
+            const localDate = new Date(Y, M - 1, D, h, m, s);
+            localDate.setHours(localDate.getHours() - 3); // Türkiye saatine göre saat düzenle (UTC+3)
 
             // Diğer veriler
             const latitude = parseFloat(parts[2]);
@@ -48,16 +49,17 @@ export async function GET() {
             const location = parts[8] || "";
             const city = parts[9] || "";
 
+            // Deprem nesnesini oluştur
             const earthquake = new TEarthquake(
-            localDate,
-            latitude,
-            longitude,
-            depth,
-            magnitude,
-            location,
-            city
+              localDate,
+              latitude,
+              longitude,
+              depth,
+              magnitude,
+              location,
+              city
             );
-            
+
             // Öncelik ve z-index belirle
             if (magnitude >= 6) {
               earthquake.priority = "critical";
@@ -81,11 +83,12 @@ export async function GET() {
     );
   });
 
+  // Veriyi JSON olarak döndür
   return new Response(JSON.stringify(earthquakes), {
     status: 200,
     headers: {
       "Content-Type": "application/json",
-      "Cache-Control": "s-maxage=300, stale-while-revalidate",
+      "Cache-Control": "s-maxage=300, stale-while-revalidate", // Cache kontrolü
     },
   });
 }
