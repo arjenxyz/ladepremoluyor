@@ -1,54 +1,71 @@
-import { NextResponse } from 'next/server';
-import { load } from 'cheerio';
-import TEarthquake, { IEarthquakeData } from '@/models/earthquake';
-
-export const dynamic = 'force-dynamic'; // Vercel'de cache'i devre dışı bırakır
+// app/api/eq/route.ts
+import { load } from "cheerio";
+import request from "request";
+import TEarthquake from "@/models/earthquake";
 
 export async function GET() {
-  try {
-    const response = await fetch('http://www.koeri.boun.edu.tr/scripts/lst0.asp');
-    const html = await response.text();
-    const $ = load(html);
-    const data = $('pre').text().split('\n').slice(7);
+  const earthquakes: TEarthquake[] = [];
 
-    const earthquakes = data
-      .map(line => {
-        const columns = line.split(' ').filter(col => col.trim().length > 0);
-        if (columns.length < 10) return null;
+  await new Promise<void>((resolve, reject) => {
+    request("http://www.koeri.boun.edu.tr/scripts/lst0.asp", (error, response, html) => {
+      if (error) {
+        return reject(error);
+      }
+      if (response.statusCode !== 200) {
+        return reject(new Error(`Status code: ${response.statusCode}`));
+      }
 
-        const [dateStr, timeStr] = columns.slice(0, 2);
-        const dateParts = dateStr.split('.');
-        const timeParts = timeStr.split(':');
-        
-        const quakeDate = new Date(
-          Date.UTC(
-            parseInt(dateParts[2]),
-            parseInt(dateParts[1]) - 1,
-            parseInt(dateParts[0]),
-            parseInt(timeParts[0]),
-            parseInt(timeParts[1]),
-            parseInt(timeParts[2])
-          )
+      const $ = load(html);
+      const text = $("pre").text();
+      const lines = text.split("\n").slice(6);
+
+      lines.forEach((line) => {
+        const parts = line.trim().split(/\s+/);
+        if (parts.length < 9) return;
+
+        // Tarih ve saat parçaları
+        const [year, month, day] = parts[0].split("/").map(Number);
+        const [hour, minute, second] = parts[1].split(":").map(Number);
+
+        // UTC olarak oluştur, sonra +3 saat ekle
+        const dtUtc = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+        dtUtc.setHours(dtUtc.getHours() + 3);
+
+        const latitude  = parseFloat(parts[2]);
+        const longitude = parseFloat(parts[3]);
+        const depth     = parseFloat(parts[4]);
+        const magnitude = parseFloat(parts[6]);
+        const location  = parts[8];
+        const city      = parts[9] || "";
+
+        const eq = new TEarthquake(
+          dtUtc,
+          latitude,
+          longitude,
+          depth,
+          magnitude,
+          location,
+          city
         );
 
-        return new TEarthquake({
-          date: quakeDate,
-          latitude: parseFloat(columns[2]),
-          longitude: parseFloat(columns[3]),
-          depth: parseFloat(columns[4]),
-          magnitude: parseFloat(columns[6]),
-          location: columns[8],
-          city: columns[9] || "Belirtilmemiş"
-        } as IEarthquakeData);
-      })
-      .filter(Boolean) as TEarthquake[];
+        // Öncelik ve zIndex ayarı
+        if (magnitude >= 6) {
+          eq.priority = "critical"; eq.zIndexOffset = 1000;
+        } else if (magnitude >= 4) {
+          eq.priority = "high";     eq.zIndexOffset = 100;
+        } else if (magnitude >= 2) {
+          eq.priority = "normal";   eq.zIndexOffset = 10;
+        }
 
-    return NextResponse.json(earthquakes);
-  } catch (error) {
-    console.error('Deprem verisi alınamadı:', error);
-    return NextResponse.json(
-      { error: 'Deprem verileri alınamadı' },
-      { status: 500 }
-    );
-  }
+        earthquakes.push(eq);
+      });
+
+      resolve();
+    });
+  });
+
+  return new Response(JSON.stringify(earthquakes), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
 }
