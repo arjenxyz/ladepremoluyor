@@ -38,9 +38,6 @@ export async function GET() {
             const [h, m, s] = timeRaw.split(":").map(Number);
 
            const localDate = new Date(Y, M - 1, D, h, m, s);
-          debugger;
-console.log(localDate);
-
 
             // Diğer veriler
             const latitude = parseFloat(parts[2]);
