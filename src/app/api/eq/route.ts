@@ -30,12 +30,13 @@ export async function GET() {
             }
 
             if (eqInfo[1]) {
-              // Tarih ve saat işleme (DEĞİŞEN KISIM)
-              const datePart = eqInfo[0].replace(/\./g, '-');
+              // Tarih ve saat düzenlemesi (UTC+3 için)
+              const datePart = eqInfo[0].replace(/\./g, '-'); // 2023.12.31 → 2023-12-31
               const timePart = eqInfo[1];
-              const isoDateString = `${datePart}T${timePart}+03:00`; // UTC+3 ISO
+              const dateTimeString = `${datePart}T${timePart}+03:00`; // UTC+3 olarak işaretle
+              const completeDate = new Date(dateTimeString);
 
-              // Diğer veriler
+              // Koordinat ve diğer veriler
               const latitude = parseFloat(eqInfo[2]);
               const longitude = parseFloat(eqInfo[3]);
               const depth = parseFloat(eqInfo[4]);
@@ -43,9 +44,9 @@ export async function GET() {
               const location = eqInfo[8];
               const city = eqInfo[9];
 
-              // Deprem nesnesi (ARTIK STRING OLARAK)
+              // Deprem nesnesini oluştur
               const earthquake = new TEarthquake(
-                isoDateString, // Date değil direkt string
+                completeDate,
                 latitude,
                 longitude,
                 depth,
@@ -54,7 +55,7 @@ export async function GET() {
                 city
               );
 
-              // Öncelik atamaları
+              // Büyüklüğe göre öncelik belirleme
               if (magnitude >= 2 && magnitude < 4) {
                 earthquake.priority = "normal";
                 earthquake.zIndexOffset = 10;
@@ -81,7 +82,7 @@ export async function GET() {
     status: 200,
     headers: { 
       "Content-Type": "application/json",
-      "Cache-Control": "s-maxage=300, stale-while-revalidate"
+      "Cache-Control": "s-maxage=300, stale-while-revalidate" // 5 dakika cache
     },
   });
 }
