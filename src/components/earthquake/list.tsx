@@ -1,7 +1,8 @@
-import { useFormatter, useNow } from 'next-intl';
+import { useFormatter } from 'next-intl';
 import { FC } from 'react';
 import TEarthquake from '@/models/earthquake';
 import L from 'leaflet';
+import { utcToZonedTime } from 'date-fns-tz'; // Yeni eklenen kütüphane
 
 interface ListProps {
   map: L.Map | null;
@@ -11,16 +12,20 @@ interface ListProps {
 
 export const List: FC<ListProps> = ({ map, data, onItemClick }) => {
   const format = useFormatter();
-  // Şu anki zaman: zaten TRT zaman dilimindesin
-  const now = useNow();
+  
+  // 1. UTC+3 zaman dilimini sabit olarak tanımla
+  const TIMEZONE = 'Europe/Istanbul';
+  
+  // 2. Anlık zamanı UTC+3'e çevir
+  const now = utcToZonedTime(new Date(), TIMEZONE);
 
   if (!map) return null;
 
   return (
     <div className='w-full'>
       {data.map((eq, index) => {
-        // eq.date: backend'de tek seferlik UTC→TRT dönüşümü yapılmış
-        const eventDate = new Date(eq.date);
+        // 3. Veritabanındaki tarihi UTC+3'e göre parse et
+        const eventDate = utcToZonedTime(new Date(eq.date), TIMEZONE);
 
         return (
           <div
@@ -45,6 +50,7 @@ export const List: FC<ListProps> = ({ map, data, onItemClick }) => {
                 {format.dateTime(eventDate, {
                   hour: 'numeric',
                   minute: 'numeric',
+                  timeZone: TIMEZONE // 4. Saat dilimini açıkça belirt
                 })}{' '}
                 • {format.relativeTime(eventDate, now)}
               </span>
