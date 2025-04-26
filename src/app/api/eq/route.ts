@@ -18,7 +18,8 @@ export async function GET() {
           const responseText = loadedHtml("pre").text();
 
           // Başlık satırlarını at ve veri satırlarını al
-          let lines = responseText.split("\n").slice(6);
+           const lines = responseText.split("\n").slice(6);
+
 
           lines.forEach((line) => {
             // Boşluklardan kurtulup array'e çevir
