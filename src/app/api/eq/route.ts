@@ -1,79 +1,94 @@
 import { load } from "cheerio";
-import axios from "axios"; // ✅ request yerine axios kullanıyoruz
+import request from "request";
+
 import TEarthquake from "@/models/earthquake";
 
 export async function GET() {
   const earthquakes: TEarthquake[] = [];
 
-  try {
-    // axios ile HTML verisini çekiyoruz
-    const { data: html } = await axios.get("http://www.koeri.boun.edu.tr/scripts/lst0.asp");
+  await new Promise((resolve, reject) => {
+    request(
+      "http://www.koeri.boun.edu.tr/scripts/lst0.asp",
+      (error, response, html) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        if (response.statusCode == 200) {
+          const loadedHtml = load(html);
+          const response = loadedHtml("pre").text();
 
-    const $ = load(html);
-    const responseText = $("pre").text();
+          let result = response.split("\n");
+          result = result.splice(6, result.length + 1);
 
-    // Veriyi satırlara ayıralım
-    const lines = responseText.split("\n").slice(6); // İlk 6 satırı atıyoruz
+          result.forEach((element) => {
+            const eqString = element.split(" ");
+            const eqInfo = [];
+            for (let i = 0; i < eqString.length; i++) {
+              if (eqString[i].length > 0) {
+                eqInfo.push(eqString[i]);
+              }
+            }
 
-    lines.forEach((line) => {
-      const eqString = line.trim().split(/\s+/); // Araları boşlukla ayır
+            const date = new Date(eqInfo[0]);
+            const yy = date.getFullYear();
+            const mm = date.getMonth();
+            const dd = date.getDate();
 
-      if (eqString.length < 9) return; // Eksik veri varsa geç
+            if (eqInfo[1]) {
+              const [hours, minutes, seconds] = eqInfo[1].split(":");
+              const completeDate = new Date(
+                yy,
+                mm,
+                dd,
+                Number(hours),
+                Number(minutes),
+                Number(seconds),
+              );
 
-      const [dateStr, timeStr, latitudeStr, longitudeStr, depthStr, , magnitudeStr, , location, city] = eqString;
+              const latitude = parseFloat(eqInfo[2]);
+              const longitude = parseFloat(eqInfo[3]);
+              const depth = parseFloat(eqInfo[4]);
+              const magnitude = parseFloat(eqInfo[6]);
+              const location = eqInfo[8];
+              const city = eqInfo[9];
 
-      // Tarih ve saat formatı: YYYY/MM/DD ve HH:MM:SS
-      const [year, month, day] = dateStr.split("/").map(Number);
-      const [hour, minute, second] = timeStr.split(":").map(Number);
-      const completeDate = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
-      completeDate.setHours(completeDate.getHours() + 3); // Türkiye saati ekliyoruz
+              const earthquake = new TEarthquake(
+                completeDate,
+                latitude,
+                longitude,
+                depth,
+                magnitude,
+                location,
+                city,
+              );
 
-      // Veriyi parse etme
-      const latitude = parseFloat(latitudeStr);
-      const longitude = parseFloat(longitudeStr);
-      const depth = parseFloat(depthStr);
-      const magnitude = parseFloat(magnitudeStr);
+              if (magnitude >= 2 && magnitude < 4) {
+                earthquake.priority = "normal";
+                earthquake.zIndexOffset = 10;
+              } else if (magnitude >= 4 && magnitude < 6) {
+                earthquake.priority = "high";
+                earthquake.zIndexOffset = 100;
+              } else if (magnitude >= 6) {
+                earthquake.priority = "critical";
+                earthquake.zIndexOffset = 1000;
+              }
 
-      // Deprem nesnesini oluştur
-      const earthquake = new TEarthquake(
-        completeDate,
-        latitude,
-        longitude,
-        depth,
-        magnitude,
-        location,
-        city || "",
-      );
-
-      // Öncelik ve zIndex belirleme
-      if (magnitude >= 6) {
-        earthquake.priority = "critical";
-        earthquake.zIndexOffset = 1000;
-      } else if (magnitude >= 4) {
-        earthquake.priority = "high";
-        earthquake.zIndexOffset = 100;
-      } else if (magnitude >= 2) {
-        earthquake.priority = "normal";
-        earthquake.zIndexOffset = 10;
-      }
-
-      earthquakes.push(earthquake);
-    });
-
-    // JSON formatında cevap dönüyoruz
-    return new Response(JSON.stringify(earthquakes), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
-
-  } catch (error) {
-    console.error("Error fetching earthquake data:", error);
-    return new Response(
-      JSON.stringify({ error: "Veri yüklenirken bir hata oluştu." }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      }
+              earthquakes.push(earthquake);
+            } else {
+              console.error("");
+            }
+          });
+          resolve(earthquakes);
+        } else {
+          reject(new Error(`Status code: ${response.statusCode}`));
+        }
+      },
     );
-  }
+  });
+
+  return new Response(JSON.stringify(earthquakes), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
 }
