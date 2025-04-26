@@ -5,7 +5,7 @@ import TEarthquake from "@/models/earthquake";
 export async function GET() {
   const earthquakes: TEarthquake[] = [];
 
-  await new Promise((resolve, reject) => {
+  await new Promise<void>((resolve, reject) => {
     request(
       "http://www.koeri.boun.edu.tr/scripts/lst0.asp",
       (error, response, html) => {
@@ -17,60 +17,66 @@ export async function GET() {
           const loadedHtml = load(html);
           const responseText = loadedHtml("pre").text();
 
-          let result = responseText.split("\n");
-          result = result.splice(6, result.length + 1);
+          // Başlık satırlarını at ve veri satırlarını al
+          let lines = responseText.split("\n").slice(6);
 
-          result.forEach((element) => {
-            const eqString = element.split(" ");
-            const eqInfo = [];
-            for (let i = 0; i < eqString.length; i++) {
-              if (eqString[i].length > 0) {
-                eqInfo.push(eqString[i]);
-              }
+          lines.forEach((line) => {
+            // Boşluklardan kurtulup array'e çevir
+            const parts = line
+              .split(" ")
+              .filter((s) => s.length > 0);
+
+            // En az tarih ve saat olmalı
+            if (parts.length < 2) return;
+
+            // Tarih ve saat
+            const dateRaw = parts[0].replace(/\./g, "-"); // "2023.12.31" → "2023-12-31"
+            let timeRaw = parts[1];
+            if (!timeRaw.includes(":")) {
+              timeRaw = `${timeRaw}:00`;
+            }
+            const [Y, M, D] = dateRaw.split("-").map(Number);
+            const [h, m, s]  = timeRaw.split(":").map(Number);
+
+            // 1) UTC timestamp
+            const utcTs = Date.UTC(Y, M - 1, D, h, m, s);
+            // 2) TRT için +3 saat
+            const completeDate = new Date(utcTs + 3 * 60 * 60 * 1000);
+
+            // Diğer veriler
+            const latitude  = parseFloat(parts[2]);
+            const longitude = parseFloat(parts[3]);
+            const depth     = parseFloat(parts[4]);
+            const magnitude = parseFloat(parts[6]);
+            const location  = parts[8] || "";
+            const city      = parts[9] || "";
+
+            const earthquake = new TEarthquake(
+              completeDate,
+              latitude,
+              longitude,
+              depth,
+              magnitude,
+              location,
+              city
+            );
+
+            // Öncelik ve z-index
+            if (magnitude >= 6) {
+              earthquake.priority = "critical";
+              earthquake.zIndexOffset = 1000;
+            } else if (magnitude >= 4) {
+              earthquake.priority = "high";
+              earthquake.zIndexOffset = 100;
+            } else if (magnitude >= 2) {
+              earthquake.priority = "normal";
+              earthquake.zIndexOffset = 10;
             }
 
-            if (eqInfo[1]) {
-              // Tarih ve saat düzenlemesi (UTC+3 için)
-              const datePart = eqInfo[0].replace(/\./g, '-'); // 2023.12.31 → 2023-12-31
-              const timePart = eqInfo[1];
-              const dateTimeString = `${datePart}T${timePart}`;
-              const completeDate = new Date(dateTimeString);
-              completeDate.setHours(completeDate.getHours());
-              // Koordinat ve diğer veriler
-              const latitude = parseFloat(eqInfo[2]);
-              const longitude = parseFloat(eqInfo[3]);
-              const depth = parseFloat(eqInfo[4]);
-              const magnitude = parseFloat(eqInfo[6]);
-              const location = eqInfo[8];
-              const city = eqInfo[9];
-
-              // Deprem nesnesini oluştur
-              const earthquake = new TEarthquake(
-                completeDate,
-                latitude,
-                longitude,
-                depth,
-                magnitude,
-                location,
-                city
-              );
-
-              // Büyüklüğe göre öncelik belirleme
-              if (magnitude >= 2 && magnitude < 4) {
-                earthquake.priority = "normal";
-                earthquake.zIndexOffset = 10;
-              } else if (magnitude >= 4 && magnitude < 6) {
-                earthquake.priority = "high";
-                earthquake.zIndexOffset = 100;
-              } else if (magnitude >= 6) {
-                earthquake.priority = "critical";
-                earthquake.zIndexOffset = 1000;
-              }
-
-              earthquakes.push(earthquake);
-            }
+            earthquakes.push(earthquake);
           });
-          resolve(earthquakes);
+
+          resolve();
         } else {
           reject(new Error(`Status code: ${response.statusCode}`));
         }
@@ -80,9 +86,9 @@ export async function GET() {
 
   return new Response(JSON.stringify(earthquakes), {
     status: 200,
-    headers: { 
+    headers: {
       "Content-Type": "application/json",
-      "Cache-Control": "s-maxage=300, stale-while-revalidate" // 5 dakika cache
+      "Cache-Control": "s-maxage=300, stale-while-revalidate",
     },
   });
 }
