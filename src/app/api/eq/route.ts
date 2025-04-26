@@ -1,76 +1,79 @@
-// src/app/api/eq/route.ts
 import { load } from "cheerio";
-import request from "request";
+import axios from "axios"; // ✅ request yerine axios kullanıyoruz
 import TEarthquake from "@/models/earthquake";
 
 export async function GET() {
   const earthquakes: TEarthquake[] = [];
 
-  await new Promise<void>((resolve, reject) => {
-    request("http://www.koeri.boun.edu.tr/scripts/lst0.asp", (err, res, html) => {
-      if (err) return reject(err);
-      if (res.statusCode !== 200) return reject(new Error(`Status: ${res.statusCode}`));
+  try {
+    // axios ile HTML verisini çekiyoruz
+    const { data: html } = await axios.get("http://www.koeri.boun.edu.tr/scripts/lst0.asp");
 
-      const $ = load(html);
-      const text = $("pre").text();
-      const lines = text.split("\n").slice(6);
+    const $ = load(html);
+    const responseText = $("pre").text();
 
-      for (const line of lines) {
-        const cols = line.trim().split(/\s+/);
-        if (cols.length < 9) continue;
+    // Veriyi satırlara ayıralım
+    const lines = responseText.split("\n").slice(6); // İlk 6 satırı atıyoruz
 
-        // 1) Tarih formatı: YYYY/MM/DD
-        const dateStr = cols[0];
-        const [year, month, day] = dateStr.split("/").map((s) => parseInt(s, 10));
+    lines.forEach((line) => {
+      const eqString = line.trim().split(/\s+/); // Araları boşlukla ayır
 
-        // 2) Saat formatı: HH:MM:SS
-        const timeStr = cols[1];
-        const [hour, minute, second] = timeStr.split(":").map((s) => parseInt(s, 10));
+      if (eqString.length < 9) return; // Eksik veri varsa geç
 
-        // 3) UTC olarak oluştur, sonra Türkiye saatine göre ayarla (+3)
-        const dt = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
-        dt.setHours(dt.getHours() + 3); // Bu da olur ama UTC oluşturduğumuz için aslında gerek yok
+      const [dateStr, timeStr, latitudeStr, longitudeStr, depthStr, , magnitudeStr, , location, city] = eqString;
 
-        // Diğer bilgiler
-        const latitude = parseFloat(cols[2]);
-        const longitude = parseFloat(cols[3]);
-        const depth = parseFloat(cols[4]);
-        const magnitude = parseFloat(cols[6]);
-        const location = cols[8];
-        const city = cols[9] || "";
+      // Tarih ve saat formatı: YYYY/MM/DD ve HH:MM:SS
+      const [year, month, day] = dateStr.split("/").map(Number);
+      const [hour, minute, second] = timeStr.split(":").map(Number);
+      const completeDate = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+      completeDate.setHours(completeDate.getHours() + 3); // Türkiye saati ekliyoruz
 
-        const eq = new TEarthquake(dt, latitude, longitude, depth, magnitude, location, city);
+      // Veriyi parse etme
+      const latitude = parseFloat(latitudeStr);
+      const longitude = parseFloat(longitudeStr);
+      const depth = parseFloat(depthStr);
+      const magnitude = parseFloat(magnitudeStr);
 
-        // Öncelik belirle
-        if (magnitude >= 6) {
-          eq.priority = "critical";
-          eq.zIndexOffset = 1000;
-        } else if (magnitude >= 4) {
-          eq.priority = "high";
-          eq.zIndexOffset = 100;
-        } else if (magnitude >= 2) {
-          eq.priority = "normal";
-          eq.zIndexOffset = 10;
-        }
+      // Deprem nesnesini oluştur
+      const earthquake = new TEarthquake(
+        completeDate,
+        latitude,
+        longitude,
+        depth,
+        magnitude,
+        location,
+        city || "",
+      );
 
-        earthquakes.push(eq);
+      // Öncelik ve zIndex belirleme
+      if (magnitude >= 6) {
+        earthquake.priority = "critical";
+        earthquake.zIndexOffset = 1000;
+      } else if (magnitude >= 4) {
+        earthquake.priority = "high";
+        earthquake.zIndexOffset = 100;
+      } else if (magnitude >= 2) {
+        earthquake.priority = "normal";
+        earthquake.zIndexOffset = 10;
       }
 
-      resolve();
+      earthquakes.push(earthquake);
     });
-  });
 
-  // Burada tarih string'e çevrilmiş şekilde döndürülüyor
-  return new Response(
-    JSON.stringify(
-      earthquakes.map((eq) => ({
-        ...eq,
-        date: eq.date.toISOString(),
-      }))
-    ),
-    {
+    // JSON formatında cevap dönüyoruz
+    return new Response(JSON.stringify(earthquakes), {
       status: 200,
       headers: { "Content-Type": "application/json" },
-    }
-  );
+    });
+
+  } catch (error) {
+    console.error("Error fetching earthquake data:", error);
+    return new Response(
+      JSON.stringify({ error: "Veri yüklenirken bir hata oluştu." }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
 }
