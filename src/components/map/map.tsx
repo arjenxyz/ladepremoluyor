@@ -9,8 +9,7 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import L, { LatLng, LatLngBounds, LatLngTuple } from "leaflet";
 import { FC, useState, useRef, useEffect } from "react";
 import { MapContainer, Marker, ScaleControl, TileLayer } from "react-leaflet";
-import { RefreshCw, X, ChevronUp, Filter } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { RefreshCw, X, ChevronUp,} from "lucide-react";
 
 import { useMapGeographyStore } from "@/lib/mapGeographyStore";
 import { useMapEvents } from "@/lib/useMapEvents";
